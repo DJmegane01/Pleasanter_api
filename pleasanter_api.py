@@ -66,29 +66,49 @@ class PleasanterApi:
         
         return requests.post(url, json=payload).json()
     
+    def upsert_item(self, site_id, keys, item):
+            """
+            Pleasanter にレコードを新規作成または更新する。
+            
+            :param site_id: サイトID
+            :type site_id: int
+            :param keys: 作成または更新のキーとなる項目名
+            :type keys: str
+            :param item: 作成または更新するレコードのJSON
+            :type item: dict
+            :return: APIレスポンス
+            :rtype: dict
+            """
+            url = f"{self.base_url}/{site_id}/upsert"
+            payload = {
+                "ApiVersion": 1.1,
+                "ApiKey": self.api_key,
+                "Keys":[keys],
+                **item
+            }
+            
+            return requests.post(url, json=payload).json()
     
     
-    def update_item(self, site_id, result_id, item):
-        """
-        Pleasanter の既存レコードを更新する。
+    def ping_to_pleasanter_item(self,ping_result: dict):
+        host = ping_result["host"]
 
-        :param site_id: サイトID
-        :type site_id: int
-        :param result_id: 更新対象のレコードID
-        :type result_id: int
-        :param item: 更新内容のJSON
-        :type item: dict
-        :return: APIレスポンス
-        :rtype: dict
-        """
-        url = f"{self.base_url}/{site_id}/update/{result_id}"
-        payload = {
-            "ApiVersion": 1.1,
-            "ApiKey": self.api_key,
-            **item
+        return {
+            "Title": ping_result["machine_name"],
+            "ClassHash": {
+                "ClassA": host
+            },
+            "DescriptionHash": {
+                "DescriptionA": ping_result["raw_output"]
+            },
+            "NumHash": {
+                "NumA": ping_result["rtt_ms"] if ping_result["rtt_ms"] else 0.0
+            },
+            "CheckHash": {
+                "CheckA": ping_result["success"]
+            }
         }
-        
-        return requests.post(url, json=payload).json()
+
 
 
     
